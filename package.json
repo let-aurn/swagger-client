@@ -32,9 +32,9 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@angular/common": "^20.3.35",
-    "@angular/compiler": "^20.3.35",
-    "@angular/core": "^20.3.35",
+    "@angular/common": "^20.3.36",
+    "@angular/compiler": "^20.3.36",
+    "@angular/core": "^20.3.36",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.0",
     "ajv": "^8.20.0",
