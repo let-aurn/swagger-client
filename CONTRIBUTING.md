@@ -70,3 +70,12 @@ immutable: use a new version for another publication. A failed run can be rerun
 after fixing npm trusted-publisher setup, provided that version was not already
 published. Concurrent publish runs are serialized without cancelling an active
 publication.
+
+### Automated maintenance releases
+
+Squash validated dependency updates with the exact subject
+`chore: release dependencies vX.Y.Z`, matching the new package version.
+After successful push CI on the current main commit, publish.yml creates the
+GitHub Release and publishes the tested commit in the same workflow. Other
+merge subjects keep the manual release process above. If publishing fails
+after release creation, rerun only failed jobs after checking npm.

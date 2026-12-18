@@ -36,11 +36,11 @@
     "@angular/compiler": "^20.3.36",
     "@angular/core": "^20.3.36",
     "@types/node": "^24.19.5",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "ajv": "^8.20.0",
     "react": "^19.3.1",
     "rxjs": "^7.8.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "@angular/common": ">=16",
