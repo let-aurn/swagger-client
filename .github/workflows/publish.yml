@@ -1,6 +1,10 @@
 name: Publish to npm
 
 on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
   release:
     types: [published]
 
@@ -15,8 +19,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  maintenance:
+    if: >-
+      github.repository == 'let-aurn/swagger-client' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_commit.message, 'chore: release dependencies v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - name: Release the tested maintenance commit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$SHA"
+          version=$(gh api "repos/$repo/contents/package.json?ref=$SHA" --jq .content | base64 -d | jq -r .version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          test "${MESSAGE%%$'\n'*}" = "chore: release dependencies $tag"
+          test "$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq "map(select(.ref == \"refs/tags/$tag\")) | length")" = 0
+          gh release create "$tag" --repo "$repo" --target "$SHA" --title "$tag" --generate-notes
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   publish:
-    if: github.repository == 'let-aurn/swagger-client'
+    needs: maintenance
+    if: >-
+      !cancelled() && github.repository == 'let-aurn/swagger-client' &&
+      (github.event_name == 'release' || needs.maintenance.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -26,7 +64,7 @@ jobs:
       - name: Check out the release tag
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.event.workflow_run.head_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -40,7 +78,7 @@ jobs:
 
       - name: Validate release version and select npm tag
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || needs.maintenance.outputs.tag }}
           RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           node --input-type=module <<'NODE'

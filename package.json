@@ -1,6 +1,6 @@
 {
   "name": "@let-aurn/swagger-client",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Generate typed Angular and React clients from OpenAPI JSON files.",
   "type": "module",
   "bin": {
@@ -32,15 +32,15 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@angular/common": "^20.3.34",
-    "@angular/compiler": "^20.3.34",
-    "@angular/core": "^20.3.34",
-    "@types/node": "^24.0.0",
-    "@types/react": "^19.3.0",
+    "@angular/common": "^20.3.36",
+    "@angular/compiler": "^20.3.36",
+    "@angular/core": "^20.3.36",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "ajv": "^8.20.0",
     "react": "^19.3.1",
     "rxjs": "^7.8.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "@angular/common": ">=16",
